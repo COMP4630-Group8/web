@@ -50,6 +50,45 @@ router.get('/', verifyToken(), async (req, res) => {
     });
 });
 
+router.put('/join', verifyToken(), async (req, res) => {
+    const { code } = req.query;
+    if (!code) {
+        return res.status(400).json({
+            error: true,
+            message: 'Invite code required to complete request.',
+            data: null
+        });
+    }
+    const league = await League.findOne({ invite_code: code }).populate('host');
+    if (!league) {
+        return res.status(404).json({
+            error: true,
+            message: 'No group found with the following invite code.',
+            data: null
+        });
+    }
+    const membership = {
+        host: false,
+        user: req.user.id,
+        league: league._id
+    }
+    const existing_membership = await Membership.findOne(membership);
+    if (existing_membership) {
+        return res.status(409).json({
+            error: true,
+            message: 'Cannot rejoin group, membership already exists.',
+            data: null
+        });
+    }
+    await Membership.create(membership);
+    const league_detailed = await getLeagueDetailed(league);
+    return res.json({
+        error: false,
+        message: 'Successfully joined group',
+        data: league_detailed
+    });
+});
+
 /* Endpoint: POST /api/leagues/create */
 router.post('/create', verifyToken(), async (req, res) => {
     const { title, start_date, end_date, tasks } = req.body;
@@ -298,7 +337,7 @@ router.post('/:id/submit', upload.single('image'), verifyToken(), async (req, re
             if (task.accepts_image && (summary == '' || summary == null)) {
                 finalized_summary = null;
             }
-            
+
             const newSubmission = new Submission({
                 summary: finalized_summary,
                 image_url: image_url,
