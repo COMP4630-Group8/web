@@ -12,7 +12,10 @@ router.get('/summary', verifyToken(), async (req, res) => {
     return res.json({
         error: false,
         message: 'Summary successfully fetched',
-        data: null
+        data: {
+            ...req.user,
+            summaries: [] // TODO
+        }
     })
 });
 
