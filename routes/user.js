@@ -7,7 +7,14 @@ const { getTaskDetailed } = require('./league');
 const Membership = require('../models/Membership');
 const Task = require('../models/Task');
 const Submission = require('../models/Submission');
-const League = require('../models/League');
+
+router.get('/summary', verifyToken(), async (req, res) => {
+    return res.json({
+        error: false,
+        message: 'Summary successfully fetched',
+        data: null
+    })
+});
 
 router.get('/feed', verifyToken(), async (req, res) => {
     const memberships = await Membership.find({
@@ -55,44 +62,6 @@ router.get('/agenda', verifyToken(), async (req, res) => {
         error: false,
         message: 'Successfully fetched agenda',
         data: response
-    });
-});
-
-router.put('/join', verifyToken(), async (req, res) => {
-    const { code } = req.query;
-    if (!code) {
-        return res.status(400).json({
-            error: true,
-            message: 'Invite code required to complete request.',
-            data: null
-        });
-    }
-    const league = await League.findOne({ invite_code: code });
-    if (!league) {
-        return res.status(404).json({
-            error: true,
-            message: 'No group found with the following invite code.',
-            data: null
-        });
-    }
-    const membership = {
-        host: false,
-        user: req.user.id,
-        league: league._id
-    }
-    const existing_membership = await Membership.findOne(membership);
-    if (existing_membership) {
-        return res.status(409).json({
-            error: true,
-            message: 'Cannot rejoin group, membership already exists.',
-            data: null
-        });
-    }
-    const newMembership = await Membership.create(membership);
-    return res.json({
-        error: false,
-        message: 'Successfully joined group',
-        data: newMembership
     });
 });
 
