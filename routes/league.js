@@ -79,7 +79,6 @@ router.put('/join', verifyToken(), async (req, res) => {
             });
         }
         const membership = {
-            host: false,
             user: req.user.id,
             league: league._id
         }
@@ -91,7 +90,10 @@ router.put('/join', verifyToken(), async (req, res) => {
                 data: null
             });
         }
-        await Membership.create(membership);
+        await Membership.create({
+            ...membership,
+            host: false
+        });
         const league_detailed = await getLeagueDetailed(league);
         return res.json({
             error: false,
