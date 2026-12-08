@@ -1,5 +1,7 @@
+const fs = require('fs');
 const moment = require('moment');
 const crypto = require('crypto');
+const words = require('./words.json');
 
 const isTokenExpired = exp_date => {
     const now = moment.utc();
@@ -16,7 +18,7 @@ const generateInviteCode = (length = 8) => {
     return code;
 }
 
-function isBetweenTimeWindow(startDateIso, endDateIso) {
+const isBetweenTimeWindow = (startDateIso, endDateIso) => {
   const now = moment();
   const start = moment(startDateIso);
   const end = moment(endDateIso);
@@ -26,8 +28,33 @@ function isBetweenTimeWindow(startDateIso, endDateIso) {
   return now.isBetween(start, end, undefined, "[]");
 }
 
+const secureRandomIndex = (max) => {
+    let byteLength = 4;
+    let maxUint32 = 0xffffffff;
+    let limit = maxUint32 - (maxUint32 % max);
+    let randomUint;
+    while (true) {
+      let buf = crypto.randomBytes(byteLength);
+      randomUint = buf.readUInt32BE(0);
+      if (randomUint < limit) {
+        return randomUint % max;
+      }
+    }
+}
+
+const generateKeyphrase = () => {
+    let count = 12; // word length
+    let picked = [];
+    for (let i = 0; i < count; i++) {
+        let idx = secureRandomIndex(words.length);
+        picked.push(words[idx]);
+    }
+    return picked.join(' ');
+}
+
 module.exports = {
     isTokenExpired,
     generateInviteCode,
-    isBetweenTimeWindow
+    isBetweenTimeWindow,
+    generateKeyphrase
 }

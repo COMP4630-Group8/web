@@ -2,13 +2,14 @@ const express = require('express');
 const jwt = require('jsonwebtoken');
 const bcrypt = require('bcrypt');
 const router = express.Router();
+const utils = require('../utils/index');
 
 const User = require('../models/User');
 
 /* Endpoint: /api/auth/register */
 router.post('/register', async (req, res) => {
     const { display_name, full_name } = req.body;
-    const password = "apple pie dinner";
+    const password = utils.generateKeyphrase();
     try {
         const existingUser = await User.findOne({ display_name });
         if (existingUser) {
